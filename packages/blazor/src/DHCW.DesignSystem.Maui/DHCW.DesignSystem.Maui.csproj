@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plain net10.0, with no UseMaui, so it builds without the MAUI workload. Android and iOS apps can still
+       reference it. Code that calls a platform directly would need net10.0-android and net10.0-ios here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>Native .NET MAUI controls for the DHCW design system.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Not ready to publish: it hasn't been run on a device yet. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DHCW.DesignSystem.Core\DHCW.DesignSystem.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DHCW.DesignSystem.Maui.Tests" />
+  </ItemGroup>
+
+</Project>

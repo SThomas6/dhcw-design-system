@@ -34,8 +34,10 @@ of FieldKit.
 | `src/DHCW.DesignSystem.Core` | Form fields and their validation: id, label, hint, value, required, disabled, read-only, rules and errors. **It has no Blazor dependency**, so the same fields could sit behind another UI or be tested on their own. |
 | `src/DHCW.DesignSystem.Blazor` | Razor components in DHCW markup. The field components draw core fields and never validate anything themselves. The rest only display things, so they don't need a field. |
 | `src/DHCW.DesignSystem.Demo` | A component catalogue: a Blazor Server app with examples of every component. |
+| `src/DHCW.DesignSystem.Maui` | Native MAUI controls that draw core fields in mobile apps. [Just started](#maui-just-started). |
 | `specs/tests/DHCW.DesignSystem.Core.Tests` | xUnit tests for fields and rules. One test also checks that Core never references Blazor. |
 | `specs/tests/DHCW.DesignSystem.Blazor.Tests` | bUnit tests of each component's HTML and behaviour, including a comparison with the design system's own examples. |
+| `specs/tests/DHCW.DesignSystem.Maui.Tests` | xUnit tests of the MAUI controls, which run without a device. |
 | `specs/parity` | The design system's examples and the HTML its macros produce, for that comparison. |
 | `specs/a11y` | Playwright tests that run against the demo: accessibility checks with axe-core, and how the interactive components behave in a browser. |
 
@@ -405,6 +407,54 @@ published anywhere yet.
 7. **Add a catalogue page** to the demo, one for each component. Add it to `Catalogue.cs`, which the menu uses: in the
    first group if it's in the menu on the design system's site (`preview/_data/side_nav.yml`), or in the second if
    not. Then add it to `specs/a11y/blazor-a11y.spec.js`. A browser test fails if the menus stop matching.
+
+## MAUI (just started)
+
+`src/DHCW.DesignSystem.Maui` has native [.NET MAUI](https://learn.microsoft.com/dotnet/maui/) controls for mobile
+apps. They draw the same Core fields as the Blazor components, and there's no web page inside them. So far there's one
+control, `NhswTextInput`, with a label, hint, error message, and the required, disabled and read-only states.
+
+> **It hasn't been run in an app yet.** It builds and its tests pass, but nobody has seen it on a screen.
+
+```csharp
+var email = new TextField("email", "Email address") { Hint = "We'll only use this to reply to you" };
+email.Require("Enter your email address");
+
+var input = new NhswTextInput { Field = email, Keyboard = Keyboard.Email };
+
+// When the user presses Continue:
+email.Validate();
+input.Refresh();
+```
+
+Or in XAML:
+
+```xml
+<ContentPage xmlns:nhsw="clr-namespace:DHCW.DesignSystem.Maui;assembly=DHCW.DesignSystem.Maui">
+    <nhsw:NhswTextInput Field="{Binding Email}" Keyboard="Email" />
+</ContentPage>
+```
+
+- **Call `Refresh()` after you change a field in code,** including after `Validate()`. Core fields don't say when they
+  change. Blazor draws the page again by itself, but MAUI doesn't. Typing doesn't need it.
+- **Handle `ValueChanged`** to know when the user types. The field's `Value` is already up to date.
+- **Colours and sizes come from the design system's tokens,** copied into `NhswTokens.cs` because MAUI can't read CSS.
+  A test fails if they stop matching.
+- **Screen readers get the label, hint and error with the input.** On Android they're all in the hint, because
+  Microsoft warns that giving an `Entry` a description stops TalkBack's actions working.
+
+You can build it and run its tests with only the .NET 10 SDK. To run it in an app, you need the MAUI workload, and for
+Android the Android SDK and a Java JDK. Building for iOS needs a Mac.
+
+**To check in an app:**
+
+- how it looks, including whether Android's own underline shows inside the DHCW border
+- the on-screen keyboard, and focus on a real device
+- what TalkBack, VoiceOver and Narrator say, including with VoiceOver's hints turned off
+- large text sizes, long labels and turning the phone round
+
+**Not built yet:** the Roboto font, larger text on tablets, dark mode, autofill (`TextField.AutoComplete` isn't used),
+label sizes, prefix and suffix, the character count, and the other fields.
 
 ## Not built yet
 
